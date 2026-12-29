@@ -1,0 +1,19 @@
+id,text,origin_system,origin_id,type,updated_at,published_at,title,url,outlet,author,author_source,license,language,main_point,translation_status,original_text,original_title,original_language,inference_status
+d-1,"Ærø, 3 December. 🚢 Mayor Mette Holm demands that ferry fares be lowered from the new year.
+
+She says that the high prices keep commuters away from the island. ""It is more expensive to sail to Svendborg than to fly to Copenhagen,"" says Mette Holm.
+
+The ferry company Ø-Linjen rejects the demand and points to rising fuel prices.",example-archive,x-001,article,2026-12-13T06:00:00Z,2026-12-03,Mayor demands cheaper ferry fares,https://example.org/articles/d-1,Øposten,Karen Lund,metadata,,en,,translated,"Ærø, 3. december. Borgmester Mette Holm kræver, at færgetaksterne sænkes fra nytår.
+
+Hun siger, at de høje priser holder pendlere væk fra øen. ""Det er dyrere at sejle til Svendborg end at flyve til København,"" siger Mette Holm.
+
+Færgeselskabet Ø-Linjen afviser kravet og peger på stigende brændstofpriser.",Borgmester kræver billigere færger,da,ok
+d-2,"Svendborg, 10 December. Mette Holm on Thursday repeated her demand for lower ferry fares.
+
+The city council in Svendborg has not yet taken a position. A spokesperson for Ø-Linjen would not comment on the matter.",example-archive,x-002,article,2026-12-13T06:00:00Z,2026-12-10,Holm repeats her demand,https://example.org/articles/d-2,Fynske Tidende,,,,en,,translated,"Svendborg, 10. december. Mette Holm gentog torsdag sit krav om lavere færgetakster.
+
+Byrådet i Svendborg har endnu ikke taget stilling. En talsperson for Ø-Linjen ville ikke kommentere sagen.",Holm gentager sit krav,da,ok
+d-3,"Copenhagen, 12 December. The Danish Ferry Association said ticket prices on island routes reflect real operating costs.
+
+Its director, Lars Bech, told reporters that subsidies, not lower fares, are the way to help islanders.",example-archive,x-003,article,2026-12-13T06:00:00Z,2026-12-12,Ferry operators defend island fares,https://example.org/articles/d-3,Nordic Shipping Review,J. Smith,metadata,,en,,,,,,ok
+d-4,"Ærø, 1 December. Ø-Linjen introduces a new timetable from January.",example-archive,x-004,article,2026-12-13T06:00:00Z,2026-12-01,New timetable for the winter,https://example.org/articles/d-4,Øposten,,,,en,,translated,"Ærø, 1. december. Ø-Linjen indfører en ny køreplan fra januar.",Ny køreplan til vinteren,da,ok

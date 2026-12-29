@@ -1,0 +1,8 @@
+id,source_document_id,claim_id,claim_status,text,inferred_at,inference_tool,inference_version,source_text_length,char_start,char_end,raw_actor_aliases
+d-1-s1,d-1,c-1,claimed,Ferry fares must be lowered from the new year.,2026-12-14T09:00:00Z,karaage,3.1.0,327,19,90,"[""Mette Holm""]"
+d-1-s2,d-1,c-2,claimed,The high prices keep commuters away from the island.,2026-12-14T09:00:00Z,karaage,3.1.0,327,92,246,"[""She"", ""Mette Holm""]"
+d-1-s3,d-1,c-3,claimed,Rising fuel prices stand against the demand for lower fares.,2026-12-14T09:00:00Z,karaage,3.1.0,327,248,327,"[""Ø-Linjen""]"
+d-2-s1,d-2,c-1,claimed,Ferry fares must be lower.,2026-12-14T09:00:00Z,karaage,3.1.0,211,24,89,"[""Mette Holm""]"
+d-2-s2,d-2,,set-aside,The city council in Svendborg has not yet taken a position.,2026-12-14T09:00:00Z,karaage,3.1.0,211,91,150,"[""base_author""]"
+d-3-s1,d-3,c-4,claimed,Ticket prices on island routes reflect real operating costs.,2026-12-14T09:00:00Z,karaage,3.1.0,224,25,119,"[""The Danish Ferry Association""]"
+d-3-s2,d-3,,claim-rejected,"Subsidies, not lower fares, are the way to help islanders.",2026-12-14T09:00:00Z,karaage,3.1.0,224,121,224,"[""Lars Bech""]"

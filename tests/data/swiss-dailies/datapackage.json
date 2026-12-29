@@ -1,0 +1,163 @@
+{
+  "$schema": "https://datapackage.org/profiles/2.0/datapackage.json",
+  "name": "swiss-dailies",
+  "title": "Swiss daily newspapers",
+  "created": "2026-10-29T10:11:00Z",
+  "snapshot": {
+    "spec_version": "2.1.0",
+    "producer": {"name": "snapshot-builder", "version": "0.4.2"},
+    "statement_inference": {"description": "Statements extracted from each document by Karaage; see its release notes for the model per version."},
+    "claim_inference": {"description": "Statements by the same reconciled actor grouped when semantically similar and published within 7 days of each other. Aliases reconciled by name clustering and manual review. start_date and end_date are the earliest and latest publication dates of the documents of a claim's statements."},
+    "corpus_attributes": [
+      {"name": "country", "value": "CH", "description": "Country of the outlets (ISO 3166-1 alpha-2).", "sharing": "public"},
+      {"name": "topic_anchor", "value": "The discussion is about public transport fares: what riders pay, who decides it, and how the service is funded.", "description": "The centre of the corpus's discussion, which articulation refers to.", "sharing": "public"}
+    ],
+    "reports": [
+      {"path": "reports/statements/index.html", "step": "Infer statements", "mediatype": "text/html",
+       "description": "How statements were inferred, with a page per document that anchors each of its statements.",
+       "links": {"source_documents": "reports/statements/{id}.html",
+                 "inferred_statements": "reports/statements/{source_document_id}.html#{id}"}}
+    ],
+    "revisions": [
+      {"revision": 1, "at": "2026-10-30T08:15:00Z", "tool": {"name": "manual"},
+       "description": "Renamed actor-3, given as Die regionalen Verkehrsbetriebe, to its English name.",
+       "reads": [], "writes": ["inferred_actors.canonical_name"]},
+      {"revision": 2, "at": "2026-10-31T09:00:00Z", "tool": {"name": "claim-mapper", "version": "1.0.0"},
+       "description": "Added claim_map: where each claim sits on a map of the claims' texts, and its cluster.",
+       "reads": ["inferred_claims.id", "inferred_claims.text"], "writes": ["claim_map"]}
+    ],
+    "files": [
+      {"path": "reports/", "sharing": "restricted", "description": "The reports of the steps that made the bundle, which quote the documents."}
+    ]
+  },
+  "resources": [
+    {
+      "name": "source_documents",
+      "type": "table",
+      "path": "data/source_documents.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "description": "One row per source document: a text as collected (an article, a post), with its full text, its bibliographic metadata, and how translation and statement inference went on it. Statements point to it by source_document_id.",
+      "schema": {
+        "fields": [
+          {"name": "id", "type": "string", "constraints": {"required": true}, "description": "Document id, unique in the snapshot; statements point to it by source_document_id. It has no meaning outside the snapshot.", "sharing": "public"},
+          {"name": "text", "type": "string", "constraints": {"required": true}, "description": "Full text of the document, the English translation when the document was translated (original_text then holds the source). Statements' char_start and char_end point into it, in Unicode code points.", "sharing": "restricted"},
+          {"name": "origin_system", "type": "string", "constraints": {"required": true}, "description": "System the document was obtained from (an API, a scraper, an archive), e.g. newsapi.", "sharing": "public"},
+          {"name": "origin_id", "type": "string", "constraints": {"required": true}, "description": "Id of the document in origin_system: with origin_system, how to find the document again outside the snapshot.", "sharing": "public"},
+          {"name": "type", "type": "string", "constraints": {"required": true}, "description": "Kind of document, e.g. article.", "sharing": "public"},
+          {"name": "updated_at", "type": "datetime", "format": "%Y-%m-%dT%H:%M:%SZ", "constraints": {"required": true}, "description": "Last time the document was created or modified in the corpus, in UTC.", "sharing": "public"},
+          {"name": "published_at", "type": "date", "description": "Day the document was published.", "sharing": "public"},
+          {"name": "title", "type": "string", "description": "Headline or title of the document, in English when the document was translated (original_title then holds the source's).", "sharing": "public"},
+          {"name": "url", "type": "string", "format": "uri", "description": "Public URL of the document, where a reader can find it.", "sharing": "public"},
+          {"name": "outlet", "type": "string", "description": "Name of the outlet that published the document.", "sharing": "public"},
+          {"name": "author", "type": "string", "description": "The document's author or byline, as given; null when unknown.", "sharing": "public"},
+          {"name": "author_source", "type": "string", "description": "How author was found: metadata, given by the system the document came from; text, inferred from the document's text; manual, entered by a person. Null when author is.", "sharing": "public"},
+          {"name": "license", "type": "string", "description": "The document's licence, as given, e.g. CC BY 4.0; null when unknown.", "sharing": "public"},
+          {"name": "language", "type": "string", "description": "BCP 47 language tag of the document's text, e.g. fr. Statements and claims are in English whatever it is.", "sharing": "public"},
+          {"name": "main_point", "type": "string", "description": "The document's main point, in English, as identified by the producer's analysis.", "sharing": "restricted"},
+          {"name": "translation_status", "type": "string", "constraints": {"enum": ["translated", "passed-on", "failed"]}, "description": "How translation went: translated, text and title are English translations of original_text and original_title; passed-on, the document was not in a language translation handles and was kept as it was; failed, translation failed. Null when the document was not given to translation.", "sharing": "public"},
+          {"name": "original_text", "type": "string", "description": "The source text of a translated document, before translation; null otherwise.", "sharing": "restricted"},
+          {"name": "original_title", "type": "string", "description": "The source title of a translated document, before translation; null otherwise.", "sharing": "public"},
+          {"name": "original_language", "type": "string", "description": "BCP 47 language tag of a translated document's source; null otherwise.", "sharing": "public"},
+          {"name": "inference_status", "type": "string", "constraints": {"enum": ["ok", "partial", "failed"]}, "description": "How statement inference went on the document: ok, in full; partial, some parts failed and statements may be missing; failed, it has no statements.", "sharing": "public"},
+          {"name": "paywalled", "type": "boolean", "description": "Flex: true when the article was behind a paywall at collection time.", "sharing": "public"}
+        ],
+        "primaryKey": ["id"]
+      }
+    },
+    {
+      "name": "inferred_actors",
+      "type": "table",
+      "path": "data/inferred_actors.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "description": "One row per inferred actor: a person or an organisation that makes claims, reconciled by claim inference across the names the documents give it. Claims point to it by actor_id; a statement reaches its actor through its claim.",
+      "schema": {
+        "fields": [
+          {"name": "id", "type": "string", "constraints": {"required": true}, "description": "Actor id, unique in the snapshot; claims point to it by actor_id.", "sharing": "public"},
+          {"name": "canonical_name", "type": "string", "constraints": {"required": true}, "description": "The actor's name, as claim inference settled on it among the names the documents give (statements keep those in raw_actor_aliases).", "sharing": "public"},
+          {"name": "kind", "type": "string", "constraints": {"enum": ["person", "organisation"]}, "description": "Kind of actor: person or organisation; null when unknown.", "sharing": "public"}
+        ],
+        "primaryKey": ["id"]
+      }
+    },
+    {
+      "name": "inferred_statements",
+      "type": "table",
+      "path": "data/inferred_statements.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "description": "One row per inferred statement: a short English statement that an actor makes in one excerpt of one source document, as statement inference found it, with the position of that excerpt in the document's text. A statement normally belongs to one claim (claim_id); claim_status says why one belongs to none. Kept mainly to retrace how the claims were made.",
+      "schema": {
+        "fields": [
+          {"name": "id", "type": "string", "constraints": {"required": true}, "description": "Statement id, unique in the snapshot.", "sharing": "public"},
+          {"name": "source_document_id", "type": "string", "constraints": {"required": true}, "description": "The document the statement was inferred from (source_documents.id).", "sharing": "public"},
+          {"name": "claim_id", "type": "string", "description": "The claim the statement belongs to (inferred_claims.id); null when it is in no claim, and claim_status says why.", "sharing": "public"},
+          {"name": "claim_status", "type": "string", "constraints": {"required": true, "enum": ["claimed", "set-aside", "claim-rejected"]}, "description": "Whether the statement is in a claim: claimed, in the claim of claim_id; set-aside, kept out of every claim by claim inference; claim-rejected, in a claim left out of the bundle.", "sharing": "public"},
+          {"name": "text", "type": "string", "constraints": {"required": true}, "description": "The statement, in English: what the actor says or holds in one excerpt of the document, rephrased by statement inference. Its actor is its claim's.", "sharing": "restricted"},
+          {"name": "inferred_at", "type": "datetime", "format": "%Y-%m-%dT%H:%M:%SZ", "constraints": {"required": true}, "description": "When the statement was inferred, in UTC.", "sharing": "public"},
+          {"name": "inference_tool", "type": "string", "constraints": {"required": true}, "description": "Name of the statement inference tool, e.g. karaage.", "sharing": "public"},
+          {"name": "inference_version", "type": "string", "constraints": {"required": true}, "description": "Version of the statement inference tool.", "sharing": "public"},
+          {"name": "source_text_length", "type": "integer", "constraints": {"required": true, "minimum": 1}, "description": "Length of the document's text when the statement was inferred, in Unicode code points. When it differs from the text's current length, the text changed since, and the offsets are approximate.", "sharing": "public"},
+          {"name": "char_start", "type": "integer", "constraints": {"required": true, "minimum": 0}, "description": "Start of the excerpt the statement was inferred from, in the document's text: 0-based, inclusive, in Unicode code points.", "sharing": "public"},
+          {"name": "char_end", "type": "integer", "constraints": {"required": true, "minimum": 1}, "description": "End of that excerpt, exclusive, in Unicode code points: the excerpt is text[char_start:char_end].", "sharing": "public"},
+          {"name": "raw_actor_aliases", "type": "array", "description": "The names statement inference gave the speaker in this document, before claim inference reconciled them into an actor (JSON array).", "sharing": "public"},
+          {"name": "articulation", "type": "string", "constraints": {"enum": ["explicit", "text", "general_knowledge", "unarticulable"]}, "description": "How the statement connects to the topic anchor (the corpus attribute topic_anchor): explicit, it shows its link; text, its document makes the link; general_knowledge, general knowledge makes it; unarticulable, no link was found.", "sharing": "public"},
+          {"name": "inference_profile", "type": "string", "description": "Flex: the settings profile of the statement inference tool.", "sharing": "public", "purpose": "method"}
+        ],
+        "primaryKey": ["id"],
+        "foreignKeys": [{"fields": ["source_document_id"], "reference": {"resource": "source_documents", "fields": ["id"]}}, {"fields": ["claim_id"], "reference": {"resource": "inferred_claims", "fields": ["id"]}}]
+      }
+    },
+    {
+      "name": "inferred_claims",
+      "type": "table",
+      "path": "data/inferred_claims.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "description": "One row per inferred claim: one or more similar statements by the same actor over a short period, restated as one English text by claim inference. The main unit of analysis. Its statements are the rows of inferred_statements whose claim_id is its id.",
+      "schema": {
+        "fields": [
+          {"name": "id", "type": "string", "constraints": {"required": true}, "description": "Claim id, unique in the snapshot; its statements point to it by claim_id.", "sharing": "public"},
+          {"name": "actor_id", "type": "string", "constraints": {"required": true}, "description": "The actor who makes the claim (inferred_actors.id).", "sharing": "public"},
+          {"name": "text", "type": "string", "constraints": {"required": true}, "description": "The claim, in English: what the actor claims, restated by claim inference as one text from one or more similar statements made over a short period.", "sharing": "public"},
+          {"name": "text_short", "type": "string", "description": "A short version of the claim, in English, for labels and lists; null when there is none.", "sharing": "public"},
+          {"name": "inferred_at", "type": "datetime", "format": "%Y-%m-%dT%H:%M:%SZ", "constraints": {"required": true}, "description": "When the claim was inferred, in UTC.", "sharing": "public"},
+          {"name": "inference_tool", "type": "string", "constraints": {"required": true}, "description": "Name of the claim inference tool.", "sharing": "public"},
+          {"name": "inference_version", "type": "string", "constraints": {"required": true}, "description": "Version of the claim inference tool.", "sharing": "public"},
+          {"name": "start_date", "type": "date", "description": "First day of the period over which the actor made the claim; snapshot.claim_inference says how it was determined.", "sharing": "public"},
+          {"name": "end_date", "type": "date", "description": "Last day of that period.", "sharing": "public"},
+          {"name": "articulation", "type": "string", "constraints": {"enum": ["explicit", "connected", "unarticulable"]}, "description": "How the claim connects to the topic anchor, from its statements': explicit, one of them shows its link; connected, none does, and context says how it connects; unarticulable, none connects.", "sharing": "public"},
+          {"name": "context", "type": "string", "description": "For a connected claim, one or two English sentences on how it connects to the topic anchor; null otherwise.", "sharing": "public"}
+        ],
+        "primaryKey": ["id"],
+        "foreignKeys": [{"fields": ["actor_id"], "reference": {"resource": "inferred_actors", "fields": ["id"]}}]
+      }
+    },
+    {
+      "name": "claim_map",
+      "type": "table",
+      "path": "data/claim_map.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "description": "One row per claim: its position on a two-dimensional map of the claims, and its cluster. The revision that wrote it (snapshot.revisions) records how the map was made.",
+      "sharing": "public",
+      "schema": {
+        "fields": [
+          {"name": "claim_id", "type": "string", "constraints": {"required": true}, "description": "The claim (inferred_claims.id)."},
+          {"name": "x", "type": "number", "constraints": {"required": true}, "description": "Horizontal position on the map, in map units."},
+          {"name": "y", "type": "number", "constraints": {"required": true}, "description": "Vertical position on the map, in map units, pointing up."},
+          {"name": "radius", "type": "number", "constraints": {"required": true}, "description": "Radius of the claim's dot, in map units, above 0."},
+          {"name": "cluster", "type": "integer", "constraints": {"required": true, "minimum": -1}, "description": "The claim's cluster, 0 for the largest; -1 for noise."}
+        ],
+        "primaryKey": ["claim_id"],
+        "foreignKeys": [{"fields": ["claim_id"], "reference": {"resource": "inferred_claims", "fields": ["id"]}}]
+      }
+    }
+  ]
+}
