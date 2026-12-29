@@ -1,0 +1,47 @@
+[build-system]
+requires = ["hatchling>=1.27", "hatch-vcs>=0.4"]
+build-backend = "hatchling.build"
+
+[project]
+name = "source-chest"
+dynamic = ["version"]
+description = "Goes back from a claim or a statement to its source: a page for people and an MCP server for agents"
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [{ name = "DTU RSO Observatory" }]
+dependencies = [
+    "cryptography>=44",
+    "mcp>=1.9,<2",
+    "obs-corpus-snapshot @ git+https://github.com/echo-observatory/obs-corpus-snapshot@v2.1.0",
+    "obs-report-style @ git+https://github.com/echo-observatory/obs-report-style@v1.0.0",
+]
+
+[project.scripts]
+source-chest = "source_chest.cli:main"
+
+[tool.hatch.version]
+source = "vcs"
+# No v* tag yet: development versions count from 0.1.0.
+raw-options = { fallback_version = "0.1.0.dev0" }
+
+[tool.hatch.build.hooks.vcs]
+version-file = "src/source_chest/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/source_chest"]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.uv]
+# Rebuild the installed package, and so its version, when the git commit or tags change.
+cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true } }]
+
+[dependency-groups]
+dev = [
+    "playwright>=1.50",
+    "pytest>=9.2.0",
+]

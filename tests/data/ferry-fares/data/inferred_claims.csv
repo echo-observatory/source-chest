@@ -1,0 +1,5 @@
+id,actor_id,text,text_short,inferred_at,inference_tool,inference_version,start_date,end_date
+c-1,a-1,Ferry fares to the island should fall from the new year.,Lower ferry fares,2026-12-14T09:30:00Z,obs-claim-builder,0.2.0,2026-12-03,2026-12-10
+c-2,a-1,Expensive crossings keep commuters off the island.,Fares deter commuters,2026-12-14T09:30:00Z,obs-claim-builder,0.2.0,2026-12-03,2026-12-03
+c-3,a-2,Fuel costs stand in the way of cheaper crossings.,,2026-12-14T09:30:00Z,obs-claim-builder,0.2.0,2026-12-03,2026-12-03
+c-4,a-3,Island ticket prices match what the routes cost to run.,Prices match costs,2026-12-14T09:30:00Z,obs-claim-builder,0.2.0,2026-12-12,2026-12-12

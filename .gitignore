@@ -25,3 +25,4 @@ dist/
 runs/
 *.zip
 *.chest.html
+src/source_chest/_version.py

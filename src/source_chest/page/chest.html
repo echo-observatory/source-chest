@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>__TITLE__</title>
+<style>
+__STYLE__
+</style>
+<style>
+__CHEST_CSS__
+</style>
+</head>
+<body>
+<header class="chest-head">
+  <div class="chest-name"><strong id="corpus-title"></strong> <span id="chest-identity" class="identity"></span> <span id="chest-sharing" class="sharing"></span></div>
+  <form id="entry" class="entry" hidden>
+    <input id="entry-input" type="text" autocomplete="off" spellcheck="false" placeholder="A claim id, a statement id, a document id, or a chest link" aria-label="Item to open">
+    <button type="submit">Open</button>
+  </form>
+</header>
+<main>
+  <form id="lock" class="lock" hidden>
+    <p>This chest is locked. Its password opens it in this page: nothing is sent anywhere.</p>
+    <p><input id="password" type="password" autocomplete="current-password" aria-label="Password"> <button type="submit">Unlock</button></p>
+    <p id="lock-message" class="message" hidden></p>
+  </form>
+  <div id="banner"></div>
+  <div id="view"></div>
+  <noscript><p>This page needs JavaScript to show the chest.</p></noscript>
+</main>
+<script type="application/json" id="chest-meta">__META__</script>
+<script type="text/plain" id="chest-data">__DATA__</script>
+<script>
+__STYLE_JS__
+</script>
+<script>
+__CHEST_JS__
+</script>
+</body>
+</html>
