@@ -12,3 +12,16 @@ venv/
 
 # OS
 .DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Bundles and chests, which hold source text (README, Outputs)
+runs/
+*.zip
+*.chest.html

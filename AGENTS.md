@@ -2,7 +2,7 @@
 
 ## About this repo
 
-TODO: one or two sentences on what this repo is and where it sits in the pipeline.
+source-chest builds a chest from a snapshot bundle: one HTML file, and an MCP server reading it, that go from a claim or a statement back to its source, in English and in the original. It sits after the snapshot, apart from the other consumers because a chest of a restricted corpus is restricted too.
 
 ## Pipeline context
 
