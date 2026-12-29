@@ -4,8 +4,6 @@ Goes back from a claim, or a statement, to the source it was inferred from: the 
 It builds a **chest** from a snapshot bundle: one HTML file for people, which an MCP server also reads for AI agents.
 See the `pipeline` repo for how the components fit together.
 
-**Status:** specification. Nothing described here is built yet.
-
 ## Purpose
 
 An AI agent analyses a corpus's public claims through `corpus-query-tool`.
@@ -43,6 +41,7 @@ The list is fixed:
 | Documents | Those with at least one statement: `id`, `title`, `original_title`, `outlet`, `author`, `published_at`, `url`, `language`, `original_language`, `translation_status`, `text`, `original_text` |
 
 A conventional field the bundle doesn't carry is null in the chest.
+The build also stores what the page and the server would otherwise both compute: where each statement's excerpt is (below), each document's language names, and the bibliographic part of its citations.
 Nothing else goes in: no map, no reports, no main points, no inference provenance, no articulation or context, no flex fields, no corpus attributes.
 
 **Sharing.** A chest is **restricted** when any value it holds is: a field it keeps that is labelled `restricted`, or not labelled.
@@ -64,6 +63,8 @@ A statement points into its document with `char_start` and `char_end`, in Unicod
 
   This span is always marked **approximate**: a translation's length varies along the text, so the span may start or end a sentence away from the passage it renders.
 - **Not translated:** a document in English, or passed on by translation, has no original. It is shown once, as written.
+
+Both spans leave out the white space at their edges (a line break after a sentence, for instance), which a highlight would show and a quote would carry.
 
 The highlight is a pointer, not a boundary.
 A statement is inferred in context, so what supports it may lie outside its excerpt: the excerpt is where to look first, and the full text is always there around it.
@@ -117,7 +118,7 @@ The fragment of the page's address (see [Links](#links)) opens an item the same 
 
 **Sources:** the document's metadata above (its title and original title, outlet, author, date, and a link to its URL), then two panes:
 
-- **English,** on the left: the excerpt highlighted, and the pane scrolled to it. It is labelled *machine translation* when the document was translated.
+- **English,** on the left: the excerpt highlighted, and the pane scrolled to it. It is labelled with the text's language (*Text* when the bundle doesn't give it), and *machine translation* when the document was translated.
 - **Original,** on the right, in its language: the approximate span highlighted, labelled *approximate*.
 
 Both panes open on their highlights, and scroll together: scrolling one moves the other by the same share of its length.
@@ -198,7 +199,7 @@ When the tool was given a `snapshot` that is not the chest's, the answer carries
 An unknown id is an error that says so.
 
 **On a restricted chest,** the server says it in its instructions, and every answer carries a notice: the text is restricted, only a local model may read it, and a model running in the cloud should stop and tell the user.
-It logs the name each client app gives itself, and warns when the name is a known cloud app.
+It logs the name each client app gives itself, and warns when the name is a known cloud app (Claude, ChatGPT, Gemini, Copilot, Cursor and a few others): in its log, and in every answer, as `client_warning`.
 It can't do more: an app names itself, and the server can't tell which model the app runs.
 Connecting a restricted chest only to a local model is the user's responsibility.
 
@@ -291,16 +292,30 @@ Requires Python 3.12 and [uv](https://docs.astral.sh/uv/).
 ```sh
 uv sync
 uv run source-chest build path/to/<slug>_<created>_r<N>.zip runs/<snapshot identity>.chest.html --password-file path/to/password.txt
+uv run playwright install chromium   # once, for the page's tests
 uv run pytest
 ```
+
+`build` prints what it wrote (restricted or public, locked or in clear, its counts and size), and on a restricted chest which of the fields it keeps make it restricted.
 
 Dependencies: `obs-corpus-snapshot` (the sharing labels), `obs-report-style` (the page's style), each pinned to a tag; `cryptography` (AES-GCM and PBKDF2, as the browser does them); and the MCP Python SDK (FastMCP).
 
 **Tests** stay off the network and run no model.
-They use a small invented bundle in `tests/data` (made-up texts: documents translated from Danish, one in English, a statement in no claim, a character outside the Basic Multilingual Plane), and the specification's example bundle.
+They use a small invented bundle, `tests/data/ferry-fares` (made-up texts: documents translated from Danish, one in English, one without statements, statements in no claim, a character outside the Basic Multilingual Plane before an excerpt), which `tests/make_ferry_fares.py` writes, and the specification's example bundle, `tests/data/swiss-dailies` (obs-corpus-snapshot v2.1.0, made-up texts).
 They check what goes into the chest and what stays out, the sharing of the chest, the locating of the excerpts, the encryption (a chest the page encrypts, Python decrypts, and the other way round), the links and the snapshot check, and the server's answers.
-The page is checked in a headless browser (Playwright): unlocking, opening an item by its link, and the highlights.
-GitHub Actions runs them on every pull request.
+The page is checked in a headless browser (Playwright's Chromium): unlocking, opening an item by its link or the entry box, the highlights, copying with citation (the same text as the server's), the snapshot check, and the panes scrolling together.
+Without Chromium, the page's tests are skipped, except in continuous integration.
+GitHub Actions runs them all on every pull request.
+
+### Code
+
+- `src/source_chest/bundle.py` opens the bundle and refuses the ones it can't read.
+- `src/source_chest/chest.py` chooses what goes in the chest, and whether it is restricted.
+- `src/source_chest/locate.py` finds the excerpts, and the context of an answer without full text.
+- `src/source_chest/crypto.py` and `chestfile.py` lock the chest and write it into its page, or read it back.
+- `src/source_chest/page/` is the page: its template, its stylesheet and its script.
+- `src/source_chest/answers.py` makes the answers that `server.py` (MCP) and `show` give.
+- `src/source_chest/links.py` makes chest links and checks snapshot identities.
 
 ## Future improvements
 
